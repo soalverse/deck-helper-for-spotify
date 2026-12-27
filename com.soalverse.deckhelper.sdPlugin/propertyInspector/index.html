@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Deck Helper for Spotify</title>
+<style>
+  body { margin: 10px 12px; font: 13px/1.45 sans-serif; color: #ddd; background: transparent; }
+  p { margin: 0 0 8px; }
+  select { max-width: 260px; margin: 0 6px 8px; padding: 4px 8px; font: inherit; color: #eee; background: #3a3a3a; border: 1px solid #5a5a5a; border-radius: 6px; }
+  button { padding: 5px 14px; font: inherit; color: #eee; background: #3a3a3a; border: 1px solid #5a5a5a; border-radius: 6px; cursor: pointer; }
+  button:hover { background: #484848; }
+  button:focus-visible, select:focus-visible { outline: 2px solid #4ade80; }
+</style>
+</head>
+<body>
+<div id="playlist" hidden>
+  <label>Playlist <select id="pick" disabled></select></label>
+  <button id="refresh">Refresh</button>
+</div>
+<p id="message" role="status"></p>
+<script>
+  const $ = (id) => document.getElementById(id);
+  const ABOUT = {
+    cover: "Shows the cover of what's playing. Press to play or pause.",
+    title: 'Shows the song and artist. Press to play or pause.',
+    play: 'Plays or pauses Spotify. If Spotify is closed, it opens it.',
+    previous: 'Goes to the start of the song. Press again for the song before.',
+    next: 'Skips to the next song.',
+    back10: 'Goes back 10 seconds.',
+    forward10: 'Goes forward 10 seconds.',
+    shuffle: 'Turns shuffle on or off. It glows when it's on.',
+    repeat: 'Switches between repeat off, repeat all and repeat one song.',
+    like: 'Saves the song to your library, or removes it. A full, glowing heart means saved.',
+    mute: 'Mutes only Spotify. Everything else keeps its sound.',
+    dj: "Starts Spotify's DJ, if your Spotify plan and country have it.",
+  };
+  const say = (text) => { $('message').textContent = text; };
+
+  // Called by the deck software when the settings panel opens.
+  function connectElgatoStreamDeckSocket(port, uuid, registerEvent, info, actionInfo) {
+    const { action, context } = JSON.parse(actionInfo);
+    const kind = action.split('.').pop();
+    if (kind !== 'playlist') { say(ABOUT[kind] || ''); return; }
+    $('playlist').hidden = false;
+    const ws = new WebSocket('ws://127.0.0.1:' + port);
+    const send = (payload) => {
+      if (ws.readyState === 1) ws.send(JSON.stringify({ event: 'sendToPlugin', action, context: uuid, payload: { ...payload, key: context } }));
+      else say('Lost touch with Control Deck. Click the key again.');
+    };
+    const load = () => { say('Getting your playlists...'); send({ type: 'list' }); };
+    ws.onopen = () => { ws.send(JSON.stringify({ event: registerEvent, uuid })); load(); };
+    ws.onmessage = ({ data }) => {
+      const { event, payload } = JSON.parse(data);
+      if (event !== 'sendToPropertyInspector' || !payload) return;
+      if (payload.type === 'failed') say(payload.reason);
+      if (payload.type === 'chosen') say('Saved. Press the key to play it.');
+      if (payload.type !== 'list') return;
+      const { list, uri } = payload;
+      const known = !uri || list.some((item) => item.uri === uri);
+      $('pick').replaceChildren(...(uri ? [] : [new Option('Choose one', '')]), ...(known ? [] : [new Option('The one already chosen', uri)]), ...list.map((item) => new Option(item.name, item.uri)));
+      $('pick').value = uri;
+      $('pick').disabled = false;
+      say(list.length ? 'Pick what this key should play.' : 'No playlists in your Spotify library yet.');
+    };
+    $('pick').onchange = () => { if ($('pick').value) send({ type: 'choose', uri: $('pick').value }); };
+    $('refresh').onclick = load;
+  }
+</script>
+</body>
+</html>

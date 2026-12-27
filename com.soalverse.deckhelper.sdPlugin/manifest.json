@@ -1,0 +1,273 @@
+{
+  "Actions": [
+    {
+      "Icon": "static/keys/cover.png",
+      "Name": "Cover Art",
+      "States": [
+        {
+          "Image": "static/keys/cover.png",
+          "FontSize": "12",
+          "TitleAlignment": "middle"
+        }
+      ],
+      "Controllers": [
+        "Keypad"
+      ],
+      "UserTitleEnabled": false,
+      "SupportedInMultiActions": false,
+      "Tooltip": "The cover of what's playing. Press to play or pause.",
+      "PropertyInspectorPath": "propertyInspector/index.html",
+      "UUID": "com.soalverse.deckhelper.cover"
+    },
+    {
+      "Icon": "static/keys/title.png",
+      "Name": "Song Title",
+      "States": [
+        {
+          "Image": "static/keys/title.png",
+          "FontSize": "12",
+          "TitleAlignment": "middle"
+        }
+      ],
+      "Controllers": [
+        "Keypad"
+      ],
+      "UserTitleEnabled": false,
+      "SupportedInMultiActions": false,
+      "Tooltip": "The song and artist. Press to play or pause.",
+      "PropertyInspectorPath": "propertyInspector/index.html",
+      "UUID": "com.soalverse.deckhelper.title"
+    },
+    {
+      "Icon": "static/keys/play.png",
+      "Name": "Play / Pause",
+      "States": [
+        {
+          "Image": "static/keys/play.png",
+          "FontSize": "12",
+          "TitleAlignment": "middle"
+        }
+      ],
+      "Controllers": [
+        "Keypad"
+      ],
+      "UserTitleEnabled": false,
+      "SupportedInMultiActions": false,
+      "Tooltip": "Plays or pauses Spotify",
+      "PropertyInspectorPath": "propertyInspector/index.html",
+      "UUID": "com.soalverse.deckhelper.play"
+    },
+    {
+      "Icon": "static/keys/previous.png",
+      "Name": "Previous",
+      "States": [
+        {
+          "Image": "static/keys/previous.png",
+          "FontSize": "12",
+          "TitleAlignment": "middle"
+        }
+      ],
+      "Controllers": [
+        "Keypad"
+      ],
+      "UserTitleEnabled": false,
+      "SupportedInMultiActions": false,
+      "Tooltip": "Start of the song, or the song before",
+      "PropertyInspectorPath": "propertyInspector/index.html",
+      "UUID": "com.soalverse.deckhelper.previous"
+    },
+    {
+      "Icon": "static/keys/next.png",
+      "Name": "Next",
+      "States": [
+        {
+          "Image": "static/keys/next.png",
+          "FontSize": "12",
+          "TitleAlignment": "middle"
+        }
+      ],
+      "Controllers": [
+        "Keypad"
+      ],
+      "UserTitleEnabled": false,
+      "SupportedInMultiActions": false,
+      "Tooltip": "Skips to the next song",
+      "PropertyInspectorPath": "propertyInspector/index.html",
+      "UUID": "com.soalverse.deckhelper.next"
+    },
+    {
+      "Icon": "static/keys/back10.png",
+      "Name": "Back 10 Seconds",
+      "States": [
+        {
+          "Image": "static/keys/back10.png",
+          "FontSize": "12",
+          "TitleAlignment": "middle"
+        }
+      ],
+      "Controllers": [
+        "Keypad"
+      ],
+      "UserTitleEnabled": false,
+      "SupportedInMultiActions": false,
+      "Tooltip": "Goes back 10 seconds",
+      "PropertyInspectorPath": "propertyInspector/index.html",
+      "UUID": "com.soalverse.deckhelper.back10"
+    },
+    {
+      "Icon": "static/keys/forward10.png",
+      "Name": "Forward 10 Seconds",
+      "States": [
+        {
+          "Image": "static/keys/forward10.png",
+          "FontSize": "12",
+          "TitleAlignment": "middle"
+        }
+      ],
+      "Controllers": [
+        "Keypad"
+      ],
+      "UserTitleEnabled": false,
+      "SupportedInMultiActions": false,
+      "Tooltip": "Goes forward 10 seconds",
+      "PropertyInspectorPath": "propertyInspector/index.html",
+      "UUID": "com.soalverse.deckhelper.forward10"
+    },
+    {
+      "Icon": "static/keys/shuffle.png",
+      "Name": "Shuffle",
+      "States": [
+        {
+          "Image": "static/keys/shuffle.png",
+          "FontSize": "12",
+          "TitleAlignment": "middle"
+        }
+      ],
+      "Controllers": [
+        "Keypad"
+      ],
+      "UserTitleEnabled": false,
+      "SupportedInMultiActions": false,
+      "Tooltip": "Turns shuffle on or off",
+      "PropertyInspectorPath": "propertyInspector/index.html",
+      "UUID": "com.soalverse.deckhelper.shuffle"
+    },
+    {
+      "Icon": "static/keys/repeat.png",
+      "Name": "Repeat",
+      "States": [
+        {
+          "Image": "static/keys/repeat.png",
+          "FontSize": "12",
+          "TitleAlignment": "middle"
+        }
+      ],
+      "Controllers": [
+        "Keypad"
+      ],
+      "UserTitleEnabled": false,
+      "SupportedInMultiActions": false,
+      "Tooltip": "Off, all, or one song",
+      "PropertyInspectorPath": "propertyInspector/index.html",
+      "UUID": "com.soalverse.deckhelper.repeat"
+    },
+    {
+      "Icon": "static/keys/like.png",
+      "Name": "Like Song",
+      "States": [
+        {
+          "Image": "static/keys/like.png",
+          "FontSize": "12",
+          "TitleAlignment": "middle"
+        }
+      ],
+      "Controllers": [
+        "Keypad"
+      ],
+      "UserTitleEnabled": false,
+      "SupportedInMultiActions": false,
+      "Tooltip": "Saves the song to your library, or removes it",
+      "PropertyInspectorPath": "propertyInspector/index.html",
+      "UUID": "com.soalverse.deckhelper.like"
+    },
+    {
+      "Icon": "static/keys/mute.png",
+      "Name": "Mute",
+      "States": [
+        {
+          "Image": "static/keys/mute.png",
+          "FontSize": "12",
+          "TitleAlignment": "middle"
+        }
+      ],
+      "Controllers": [
+        "Keypad"
+      ],
+      "UserTitleEnabled": false,
+      "SupportedInMultiActions": false,
+      "Tooltip": "Mutes only Spotify",
+      "PropertyInspectorPath": "propertyInspector/index.html",
+      "UUID": "com.soalverse.deckhelper.mute"
+    },
+    {
+      "Icon": "static/keys/playlist.png",
+      "Name": "Play Playlist",
+      "States": [
+        {
+          "Image": "static/keys/playlist.png",
+          "FontSize": "12",
+          "TitleAlignment": "middle"
+        }
+      ],
+      "Controllers": [
+        "Keypad"
+      ],
+      "UserTitleEnabled": false,
+      "SupportedInMultiActions": false,
+      "Tooltip": "Plays the playlist you choose in the key's settings",
+      "PropertyInspectorPath": "propertyInspector/index.html",
+      "UUID": "com.soalverse.deckhelper.playlist"
+    },
+    {
+      "Icon": "static/keys/dj.png",
+      "Name": "DJ",
+      "States": [
+        {
+          "Image": "static/keys/dj.png",
+          "FontSize": "12",
+          "TitleAlignment": "middle"
+        }
+      ],
+      "Controllers": [
+        "Keypad"
+      ],
+      "UserTitleEnabled": false,
+      "SupportedInMultiActions": false,
+      "Tooltip": "Starts Spotify's DJ",
+      "PropertyInspectorPath": "propertyInspector/index.html",
+      "UUID": "com.soalverse.deckhelper.dj"
+    }
+  ],
+  "SDKVersion": 1,
+  "Author": "Soalverse",
+  "Name": "Deck Helper for Spotify",
+  "Icon": "static/keys/cover.png",
+  "CodePath": "plugin/index.js",
+  "CodePathWin": "plugin/index.js",
+  "Description": "Control Spotify from your deck, with the cover of the song on a key",
+  "Category": "Deck Helper for Spotify",
+  "CategoryIcon": "static/keys/cover.png",
+  "Version": "0.1.0",
+  "OS": [
+    {
+      "Platform": "windows",
+      "MinimumVersion": "10"
+    }
+  ],
+  "Software": {
+    "MinimumVersion": "3.10.188.226"
+  },
+  "Nodejs": {
+    "Version": "20"
+  }
+}
