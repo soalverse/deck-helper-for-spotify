@@ -1,6 +1,8 @@
 # Deck Helper for Spotify
 
-Thirteen Spotify keys for your **fifine AmpliGame D6**, including the cover of the song that's playing. Put on only the ones you want.
+A free Spotify plugin for the **fifine D6** (fifine AmpliGame D6), with thirteen keys, including the cover of the song that's playing. Put on only the ones you want.
+
+There's no login, developer account or code to set up. It uses the Spotify app you're already signed in to on your computer.
 
 ![The keys: a song cover, a song title, play, previous, next, back and forward 10 seconds, shuffle, repeat, like, mute, a playlist and the DJ. Keys that are on have a soft green glow](docs/preview.png)
 
