@@ -59,6 +59,10 @@ If Spotify is closed, **Play / Pause**, **Cover Art**, **Song Title**, **Play Pl
 
 There's nothing to sign in to. The plugin uses the Spotify app on your computer, with the account that's already signed in there, and never sees your password. Covers come from your own Spotify while it runs. The only thing it changes in your account is your library, when you press **Like Song**.
 
+## More D6 plugins
+
+See all my plugins for the fifine AmpliGame D6 in one place: **[fifine-d6-plugins](https://github.com/soalverse/fifine-d6-plugins)**.
+
 ## Build it yourself
 
 Needs Node.js 20 or newer.
