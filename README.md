@@ -61,6 +61,12 @@ If Spotify is closed, **Play / Pause**, **Cover Art**, **Song Title**, **Play Pl
 
 There's nothing to sign in to. The plugin uses the Spotify app on your computer, with the account that's already signed in there, and never sees your password. Covers come from your own Spotify while it runs. The only thing it changes in your account is your library, when you press **Like Song**.
 
+## Help and support
+
+If something breaks, or you have an idea, email [help@soalverse.com](mailto:help@soalverse.com) or [open an issue](https://github.com/soalverse/deck-helper-for-spotify/issues).
+
+Deck Helper for Spotify is free. If you'd like to buy me a coffee, there's a [Ko-fi](https://ko-fi.com/soalverse).
+
 ## More D6 plugins
 
 See all my plugins for the fifine AmpliGame D6 in one place: **[fifine-d6-plugins](https://github.com/soalverse/fifine-d6-plugins)**.
