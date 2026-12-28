@@ -3,6 +3,7 @@ const path = require('node:path');
 const WebSocket = require('ws');
 const { ask } = require('./helper');
 const spotify = require('./spotify');
+const { updater } = require('./update');
 const { nextRepeat, pictureFor, positionAt, jump, plain, songOf } = require('./keys');
 
 const PREFIX = 'com.soalverse.deckhelper.';
@@ -18,6 +19,7 @@ const arg = (name) => process.argv[process.argv.indexOf(name) + 1];
 const ws = new WebSocket(`ws://127.0.0.1:${arg('-port')}`);
 const send = (event, context, payload) => { if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ event, context, payload })); };
 
+const updates = updater('soalverse/deck-helper-for-spotify');
 const keys = new Map(); // context -> { kind, uri, name }
 const lastImage = new Map();
 const notes = new Map(); // context -> timer for a short message on the key
@@ -251,6 +253,7 @@ async function onPress(context) {
 // --- the settings panel ---
 
 async function answerPanel({ type, key, uri } = {}) {
+  if (type?.startsWith?.('update-')) return updates.answer(type);
   const mine = keys.get(key);
   if (mine?.kind !== 'playlist') return null;
   if (type === 'choose' && spotify.isPlaylist(uri)) {
@@ -262,13 +265,13 @@ async function answerPanel({ type, key, uri } = {}) {
   if (type !== 'list') return null;
   if (!spotify.hasTool()) return { type: 'failed', reason: "This key needs a newer version of Spotify, installed from spotify.com." };
   const list = await spotify.playlists();
-  if (!list) return { type: 'failed', reason: 'Open Spotify and sign in, then click Refresh.' };
+  if (!list) return { type: 'failed', reason: 'Paste a link above. To see your own playlists here, open Spotify and sign in, then click Refresh.' };
   return { type: 'list', list, uri: mine.uri || '' };
 }
 
 // --- the deck ---
 
-ws.on('open', () => ws.send(JSON.stringify({ event: arg('-registerEvent'), uuid: arg('-pluginUUID') })));
+ws.on('open', () => { ws.send(JSON.stringify({ event: arg('-registerEvent'), uuid: arg('-pluginUUID') })); updates.started(); });
 ws.on('message', (raw) => {
   let msg;
   try { msg = JSON.parse(raw.toString()); } catch { return; }

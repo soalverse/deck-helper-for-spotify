@@ -3988,6 +3988,139 @@ var require_spotify = __commonJS({
   }
 });
 
+// src/update.js
+var require_update = __commonJS({
+  "src/update.js"(exports2, module2) {
+    var { execFile, spawn } = require("node:child_process");
+    var crypto = require("node:crypto");
+    var fs2 = require("node:fs");
+    var path2 = require("node:path");
+    var FOLDER = path2.join(__dirname, "..");
+    var WORK = path2.join(FOLDER, "..", "..", "soalverse-updates", path2.basename(FOLDER));
+    var LOOK_AGAIN_MS = 30 * 6e4;
+    var MAX_BYTES = 2e7;
+    var BY_HAND = "Nothing was changed. You can still download it from GitHub.";
+    var readJson = (file) => JSON.parse(fs2.readFileSync(file, "utf8").replace(/^\uFEFF/, ""));
+    var parts = (version) => /^v?(\d+)\.(\d+)\.(\d+)$/.exec(version || "")?.slice(1).map(Number);
+    function isNewer(version, than) {
+      const [a, b] = [parts(version), parts(than)];
+      const at = a && b ? a.findIndex((n, i) => n !== b[i]) : -1;
+      return at >= 0 && a[at] > b[at];
+    }
+    function deckApp() {
+      if (process.env.DECK_APP) return Promise.resolve(JSON.parse(process.env.DECK_APP));
+      return new Promise((resolve) => {
+        execFile("powershell.exe", ["-NoProfile", "-Command", `[Console]::OutputEncoding=[Text.Encoding]::UTF8; (Get-Process -Id ${process.ppid}).Path`], { windowsHide: true, timeout: 1e4 }, (error, out) => {
+          const file = error ? "" : out.trim();
+          const owns = file && process.execPath.toLowerCase().startsWith(`${path2.dirname(file).toLowerCase()}${path2.sep}`);
+          resolve(owns ? { pid: process.ppid, file } : null);
+        });
+      });
+    }
+    async function newest(repo) {
+      const api = process.env.DECK_UPDATE_API || "https://api.github.com";
+      const from = process.env.DECK_UPDATE_API || "https://github.com";
+      const answer = await fetch(`${api}/repos/${repo}/releases/latest`, { headers: { accept: "application/vnd.github+json", "user-agent": "deck-plugin-updater" }, signal: AbortSignal.timeout(1e4) });
+      if (!answer.ok) return null;
+      const { tag_name: tag, assets = [] } = await answer.json();
+      const file = assets.find(({ name }) => name === `${repo.split("/")[1]}.zip`);
+      const sum = /^sha256:([0-9a-f]{64})$/.exec(file?.digest || "")?.[1];
+      if (!parts(tag) || !sum || !file.browser_download_url.startsWith(`${from}/${repo}/releases/download/`)) return null;
+      return { version: parts(tag).join("."), url: file.browser_download_url, sum };
+    }
+    async function download({ url, sum }) {
+      const answer = await fetch(url, { headers: { "user-agent": "deck-plugin-updater" }, signal: AbortSignal.timeout(6e4) });
+      if (!answer.ok || Number(answer.headers.get("content-length")) > MAX_BYTES) throw new Error("download");
+      const data = Buffer.from(await answer.arrayBuffer());
+      if (crypto.createHash("sha256").update(data).digest("hex") !== sum) throw new Error("damaged");
+      return data;
+    }
+    var unzip = (zip, to) => new Promise((resolve, reject) => {
+      execFile(path2.join(process.env.SystemRoot || "C:\\Windows", "System32", "tar.exe"), ["-xf", path2.basename(zip), "-C", path2.basename(to)], { cwd: path2.dirname(zip), windowsHide: true, timeout: 6e4 }, (error) => error ? reject(error) : resolve());
+    });
+    var actionsOf = ({ Actions }) => Actions.map(({ UUID }) => UUID);
+    function isSafe(folder, version) {
+      const manifest = readJson(path2.join(folder, "manifest.json"));
+      const known = actionsOf(manifest);
+      return manifest.Version === version && actionsOf(readJson(path2.join(FOLDER, "manifest.json"))).every((id) => known.includes(id)) && fs2.existsSync(path2.join(folder, manifest.CodePath)) && manifest.Actions.every(({ PropertyInspectorPath: panel }) => !panel || fs2.existsSync(path2.join(folder, panel)));
+    }
+    function updater2(repo, beforeUpdate = () => {
+    }) {
+      const { Version: version } = readJson(path2.join(FOLDER, "manifest.json"));
+      let latest = null;
+      let lookedAt = 0;
+      let busy = false;
+      async function look2() {
+        if (latest && Date.now() - lookedAt < LOOK_AGAIN_MS) return;
+        try {
+          latest = await newest(repo);
+        } catch {
+          latest = null;
+        }
+        lookedAt = Date.now();
+      }
+      async function status() {
+        await look2();
+        let last = null;
+        try {
+          last = readJson(path2.join(WORK, "result.json"));
+        } catch {
+        }
+        return { type: "update", version, latest: latest?.version || null, available: Boolean(latest && isNewer(latest.version, version)), failed: last && !last.ok && last.version === latest?.version ? last.reason : null };
+      }
+      async function install() {
+        const failed = (reason) => ({ type: "update-failed", reason });
+        await look2();
+        if (!latest || !isNewer(latest.version, version)) return status();
+        const app = await deckApp();
+        if (!app) return failed(`The deck software couldn't be found. ${BY_HAND}`);
+        const fresh = path2.join(WORK, "new");
+        try {
+          const data = await download(latest);
+          fs2.rmSync(WORK, { recursive: true, force: true });
+          fs2.mkdirSync(fresh, { recursive: true });
+          const zip = path2.join(WORK, "new.zip");
+          fs2.writeFileSync(zip, data);
+          await unzip(zip, fresh);
+          if (!isSafe(path2.join(fresh, path2.basename(FOLDER)), latest.version)) throw new Error("unsafe");
+        } catch (error) {
+          return failed(`${error.message === "damaged" || error.message === "unsafe" ? "The new version didn't pass its checks." : "The new version couldn't be downloaded."} ${BY_HAND}`);
+        }
+        try {
+          beforeUpdate();
+          const script = path2.join(WORK, "swap.js");
+          fs2.copyFileSync(path2.join(__dirname, "swap.js"), script);
+          fs2.writeFileSync(path2.join(WORK, "waiting"), latest.version);
+          spawn(process.execPath, [script, JSON.stringify({ folder: FOLDER, work: WORK, version: latest.version, app })], { cwd: WORK, detached: true, stdio: "ignore", windowsHide: true }).unref();
+        } catch {
+          return failed(`The update couldn't be started. ${BY_HAND}`);
+        }
+        return { type: "updating", version: latest.version };
+      }
+      return {
+        async answer(type) {
+          if (type === "update-status") return status();
+          if (type !== "update-install" || busy) return null;
+          busy = true;
+          const reply = await install();
+          busy = reply.type === "updating";
+          return reply;
+        },
+        // Call once the deck has let us in. After an update, this is how swap.js knows the new version works.
+        started() {
+          setTimeout(() => {
+            try {
+              if (fs2.readFileSync(path2.join(WORK, "waiting"), "utf8") === version) fs2.writeFileSync(path2.join(WORK, "started"), version);
+            } catch {
+            }
+          }, 2e3);
+        }
+      };
+    }
+    module2.exports = { updater: updater2, isNewer, deckApp };
+  }
+});
+
 // src/keys.js
 var require_keys = __commonJS({
   "src/keys.js"(exports2, module2) {
@@ -4026,6 +4159,7 @@ var path = require("node:path");
 var WebSocket = require_ws();
 var { ask } = require_helper();
 var spotify = require_spotify();
+var { updater } = require_update();
 var { nextRepeat, pictureFor, positionAt, jump, plain, songOf } = require_keys();
 var PREFIX = "com.soalverse.deckhelper.";
 var KINDS = ["cover", "title", "play", "previous", "next", "back10", "forward10", "shuffle", "repeat", "like", "mute", "playlist", "dj"];
@@ -4040,6 +4174,7 @@ var ws = new WebSocket(`ws://127.0.0.1:${arg("-port")}`);
 var send = (event, context, payload) => {
   if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ event, context, payload }));
 };
+var updates = updater("soalverse/deck-helper-for-spotify");
 var keys = /* @__PURE__ */ new Map();
 var lastImage = /* @__PURE__ */ new Map();
 var notes = /* @__PURE__ */ new Map();
@@ -4296,6 +4431,7 @@ async function onPress(context) {
   lookSoon();
 }
 async function answerPanel({ type, key, uri } = {}) {
+  if (type?.startsWith?.("update-")) return updates.answer(type);
   const mine = keys.get(key);
   if (mine?.kind !== "playlist") return null;
   if (type === "choose" && spotify.isPlaylist(uri)) {
@@ -4307,10 +4443,13 @@ async function answerPanel({ type, key, uri } = {}) {
   if (type !== "list") return null;
   if (!spotify.hasTool()) return { type: "failed", reason: "This key needs a newer version of Spotify, installed from spotify.com." };
   const list = await spotify.playlists();
-  if (!list) return { type: "failed", reason: "Open Spotify and sign in, then click Refresh." };
+  if (!list) return { type: "failed", reason: "Paste a link above. To see your own playlists here, open Spotify and sign in, then click Refresh." };
   return { type: "list", list, uri: mine.uri || "" };
 }
-ws.on("open", () => ws.send(JSON.stringify({ event: arg("-registerEvent"), uuid: arg("-pluginUUID") })));
+ws.on("open", () => {
+  ws.send(JSON.stringify({ event: arg("-registerEvent"), uuid: arg("-pluginUUID") }));
+  updates.started();
+});
 ws.on("message", (raw) => {
   let msg;
   try {

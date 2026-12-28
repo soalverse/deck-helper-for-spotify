@@ -257,7 +257,7 @@
   "Description": "Control Spotify from your deck, with the cover of the song on a key",
   "Category": "Deck Helper for Spotify",
   "CategoryIcon": "static/keys/cover.png",
-  "Version": "0.1.0",
+  "Version": "0.2.0",
   "OS": [
     {
       "Platform": "windows",

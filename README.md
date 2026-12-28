@@ -23,7 +23,15 @@ There's no login, developer account or code to set up. It uses the Spotify app y
 4. Fully quit fifine Control Deck from its icon near the clock, then open it again.
 5. In the list of actions, open **Deck Helper for Spotify** and drag what you like onto your keys. Your existing keys stay as they are.
 
-**Updating:** quit Control Deck, copy the new folder over the old one, and open it again. Your keys and playlists stay as you set them.
+## Updating
+
+Click any Deck Helper for Spotify key in Control Deck. The bottom of the options shows your version, and an **Update** button when there's a newer one. Control Deck closes for about 10 seconds and opens again with the new version. Your keys and playlists stay as you set them.
+
+The new version is checked before anything changes. If it doesn't start, your old one is put back by itself.
+
+**Have a version older than 0.2.0?** It doesn't have the button yet, so update by hand this once: quit Control Deck, copy the new folder over the old one, and open it again.
+
+To look for a new version, the plugin asks GitHub when you open the options. It doesn't send anything about you or your deck.
 
 ## The keys
 
@@ -39,12 +47,20 @@ There's no login, developer account or code to set up. It uses the Spotify app y
 | **Repeat** | Switches between off, repeat all and repeat one song |
 | **Like Song** | Saves the song to your library, or removes it |
 | **Mute** | Mutes only Spotify. Everything else keeps its sound |
-| **Play Playlist** | Plays a playlist and shows its cover. Click the key in Control Deck to choose which one. Add one key for each playlist |
+| **Play Playlist** | Plays a playlist and shows its cover. Paste its link in the key's options, or pick one of yours: see [Choosing a playlist](#choosing-a-playlist) |
 | **DJ** | Starts Spotify's DJ |
 
 A key that's on has a soft green glow, and it keeps up with changes you make in Spotify itself.
 
 If Spotify is closed, **Play / Pause**, **Cover Art**, **Song Title**, **Play Playlist** and **DJ** open it for you.
+
+## Choosing a playlist
+
+1. In Spotify, open the playlist and click the three dots, then **Share** and **Copy link to playlist**.
+2. In Control Deck, click your **Play Playlist** key.
+3. Paste the link into **Paste a playlist link**. It saves by itself.
+
+This works for any playlist you can open, not only your own. If Spotify is open, you can also pick one of yours from the list. Add one **Play Playlist** key for each playlist.
 
 ## If a key shows a message
 
@@ -52,7 +68,7 @@ If Spotify is closed, **Play / Pause**, **Cover Art**, **Song Title**, **Play Pl
 |---|---|
 | **Opening** | Spotify was closed and is starting |
 | **Spotify is closed** | Open Spotify first, or press Play / Pause |
-| **Choose a playlist** | Click the key in Control Deck and pick a playlist |
+| **Choose a playlist** | Click the key in Control Deck, then paste a playlist link or pick one |
 | **Update Spotify** | Like Song, Play Playlist and DJ need a newer Spotify, installed from spotify.com |
 
 **The DJ doesn't start?** Spotify only offers it on some plans and in some countries.
